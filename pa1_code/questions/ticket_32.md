@@ -1,0 +1,9 @@
+Ticket Number: 32
+Kategorie: Hyperkomplex
+
+Problem:
+Several departments report that the "ZephraSync Document Grid" fails to complete cross-site replication between primary and satellite data centers. Documents appear duplicated, and version histories are out of sync. The synchronization status displays “Pending merge resolution” indefinitely. This began after enabling Quantum Delta Mode in the latest ZephraSync update.
+
+Solution:
+The issue stems from a mismatch in the consistency protocols used between primary and satellite nodes after activating Quantum Delta Mode. First, verify that both sites are operating on the same ZephraSync protocol version and that their metadata registries have been synchronized post-update. In many environments, the protocol upgrade only completes after a full rescan of the metadata layers.
+Next, inspect the conflict resolution settings. If satellite nodes were previously operating in deferred merge mode, they may still attempt legacy reconciliation procedures incompatible with delta-based updates. In such cases, a manual override of the merge policy to “state-equalizing” is required to unify document versions across nodes. It is also critical to validate time synchronization across sites. Even minor discrepancies in logical clocks can cause the replication logic to stall, especially when using delta-encoded transaction logs. Ensure all participating nodes are synchronized against the same time authority and that no custom NTP exceptions exist. Finally, inspect the replication backlog and purge any transactions older than the last confirmed merge. This clears stale operations that block the reconciliation engine. Once applied, full document synchronization should resume, and the pending merge status will resolve automatically within the next replication cycle.
